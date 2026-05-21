@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Countdown Hub</title>
+
+    <style>
+
+        body{
+            margin:0;
+            min-height:100vh;
+            background:
+            linear-gradient(135deg,#050505,#111,#1b1b1b);
+
+            font-family:Arial;
+            color:white;
+
+            display:flex;
+            justify-content:center;
+            align-items:center;
+        }
+
+        .container{
+
+            width:950px;
+            max-width:90%;
+
+            padding:40px;
+
+            background:rgba(20,20,20,0.95);
+
+            border-radius:25px;
+
+            box-shadow:
+            0 0 30px rgba(0,255,150,0.15),
+            0 0 80px rgba(0,255,150,0.05);
+
+            border:1px solid rgba(0,255,150,0.15);
+
+        }
+
+        h1{
+
+            text-align:center;
+            color:#00ff99;
+
+            font-size:42px;
+
+            margin-top:0;
+        }
+
+        .subtitle{
+
+            text-align:center;
+
+            color:#bdbdbd;
+
+            margin-bottom:30px;
+        }
+
+        .timezone-select{
+
+            text-align:center;
+
+            margin-bottom:35px;
+        }
+
+        select{
+
+            padding:12px;
+
+            border:none;
+
+            border-radius:10px;
+
+            background:#222;
+
+            color:white;
+
+            font-size:16px;
+        }
+
+        .grid{
+
+            display:grid;
+
+            grid-template-columns:1fr 1fr 1fr;
+
+            gap:25px;
+        }
+
+        .card{
+
+            background:#1d1d1d;
+
+            border-radius:20px;
+
+            padding:25px;
+
+            text-align:center;
+
+            transition:0.25s;
+
+            border:1px solid rgba(255,255,255,0.06);
+        }
+
+        .card:hover{
+
+            transform:translateY(-5px);
+
+            box-shadow:0 0 20px rgba(0,255,150,0.18);
+        }
+
+        .card h2{
+
+            color:#00ff99;
+
+            margin-top:0;
+        }
+
+        .time{
+
+            font-size:26px;
+
+            margin-top:20px;
+
+            line-height:1.7;
+
+            font-weight:bold;
+        }
+
+        .footer{
+
+            text-align:center;
+
+            margin-top:35px;
+
+            color:#777;
+        }
+
+        @media(max-width:850px){
+
+            .grid{
+
+                grid-template-columns:1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>World Countdown Hub</h1>
+
+        <p class="subtitle">
+            Real-time countdowns met tijdzones
+        </p>
+
+        <!-- TIJDZONE -->
+        <div class="timezone-select">
+
+            <select id="timezone" onchange="updateCountdowns()">
+
+                <option value="Europe/Brussels">
+                    België 🇧🇪
+                </option>
+
+                <option value="America/New_York">
+                    New York 🇺🇸
+                </option>
+
+                <option value="Asia/Tokyo">
+                    Tokyo 🇯🇵
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="grid">
+
+            <!-- ZOMER -->
+            <div class="card">
+
+                <h2>☀️ Zomer</h2>
+
+                <div class="time" id="summer">
+                    Laden...
+                </div>
+
+            </div>
+
+            <!-- VRIJDAG -->
+            <div class="card">
+
+                <h2>🎉 Vrijdagavond</h2>
+
+                <div class="time" id="friday">
+                    Laden...
+                </div>
+
+            </div>
+
+            <!-- SCHOOL -->
+            <div class="card">
+
+                <h2>🏫 Einde Schooldag</h2>
+
+                <div class="time" id="school">
+                    Laden...
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="footer">
+            België • New York • Tokyo
+        </div>
+
+    </div>
+
+    <script>
+
+        function getCurrentTimeInZone(timeZone){
+
+            const now = new Date();
+
+            return new Date(
+                now.toLocaleString("en-US", {
+                    timeZone
+                })
+            );
+
+        }
+
+        function formatCountdown(diff){
+
+            if(diff <= 0){
+
+                return "NU!";
+            }
+
+            const days =
+            Math.floor(diff / (1000 * 60 * 60 * 24));
+
+            const hours =
+            Math.floor((diff / (1000 * 60 * 60)) % 24);
+
+            const minutes =
+            Math.floor((diff / (1000 * 60)) % 60);
+
+            const seconds =
+            Math.floor((diff / 1000) % 60);
+
+            return `
+            ${days}d
+            ${hours}u
+            ${minutes}m
+            ${seconds}s
+            `;
+        }
+
+        function updateCountdowns(){
+
+            const selectedZone =
+            document.getElementById("timezone").value;
+
+            const now =
+            getCurrentTimeInZone(selectedZone);
+
+            // =====================
+            // ZOMER
+            // =====================
+
+            const summerDate =
+            new Date("June 21, 2026 04:42:00");
+
+            const summerDiff =
+            summerDate - now;
+
+            document.getElementById("summer").innerHTML =
+            formatCountdown(summerDiff);
+
+            // =====================
+            // VRIJDAGAVOND
+            // =====================
+
+            let friday = new Date(now);
+
+            friday.setDate(
+                now.getDate() + ((5 - now.getDay() + 7) % 7)
+            );
+
+            friday.setHours(18,0,0,0);
+
+            if(now > friday){
+
+                friday.setDate(friday.getDate() + 7);
+            }
+
+            const fridayDiff =
+            friday - now;
+
+            document.getElementById("friday").innerHTML =
+            formatCountdown(fridayDiff);
+
+            // =====================
+            // SCHOOL
+            // =====================
+
+            let schoolEnd = new Date(now);
+
+            schoolEnd.setHours(15,25,0,0);
+
+            const day = now.getDay();
+
+            if(day === 0 || day === 6){
+
+                document.getElementById("school").innerHTML =
+                "Weekend 😎";
+
+            } else {
+
+                let schoolStart = new Date(now);
+
+                schoolStart.setHours(8,20,0,0);
+
+                if(now < schoolStart){
+
+                    const untilStart =
+                    schoolStart - now;
+
+                    document.getElementById("school").innerHTML =
+                    "School start in:<br><br>" +
+                    formatCountdown(untilStart);
+
+                }
+
+                else if(now < schoolEnd){
+
+                    const schoolDiff =
+                    schoolEnd - now;
+
+                    document.getElementById("school").innerHTML =
+                    formatCountdown(schoolDiff);
+
+                }
+
+                else {
+
+                    document.getElementById("school").innerHTML =
+                    "School gedaan 🎉";
+                }
+
+            }
+
+        }
+
+        updateCountdowns();
+
+        setInterval(updateCountdowns,1000);
+
+    </script>
+
+</body>
+
+</html>
